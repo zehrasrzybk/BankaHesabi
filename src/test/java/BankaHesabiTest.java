@@ -1,5 +1,8 @@
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 public class BankaHesabiTest {
 
@@ -12,22 +15,37 @@ public class BankaHesabiTest {
 
     //  PARAMETRELİ TESTLER
 
-    @Test
-    void paraYatirmaTesti() {
-        hesap.paraYatir(200.0);
-        assertEquals(1200.0, hesap.getBakiye());
+    @ParameterizedTest
+    @ValueSource(doubles = {100, 200, 300})
+    void paraYatirmaTesti(double miktar) {
+        BankaHesabi hesap = new BankaHesabi(1L, "TR1234", 1000.0);
+
+        hesap.paraYatir(miktar);
+
+        assertEquals(1000.0 + miktar, hesap.getBakiye());
     }
 
-    @Test
-    void paraCekmeTesti() {
-        hesap.paraCek(300.0);
-        assertEquals(700.0, hesap.getBakiye());
+    @ParameterizedTest
+    @CsvSource({
+            "100, 900",
+            "200, 800",
+            "300, 700"
+    })
+    void paraCekmeTesti(double cekilen, double beklenen) {
+        BankaHesabi hesap = new BankaHesabi(1L, "TR1234", 1000.0);
+
+        hesap.paraCek(cekilen);
+
+        assertEquals(beklenen, hesap.getBakiye());
     }
 
-    @Test
-    void yetersizBakiyeTesti() {
+    @ParameterizedTest
+    @ValueSource(doubles = {1500, 2000, 3000})
+    void yetersizBakiyeTesti(double miktar) {
+        BankaHesabi hesap = new BankaHesabi(1L, "TR1234", 1000.0);
+
         assertThrows(RuntimeException.class, () -> {
-            hesap.paraCek(2000.0);
+            hesap.paraCek(miktar);
         });
     }
 
